@@ -1,0 +1,36 @@
+name: Atualizar perfil
+
+on:
+  schedule:
+    - cron: "17 9 * * *"   # todo dia, por volta das 6h no horário de Brasília
+  workflow_dispatch:        # permite rodar na mão pela aba Actions
+  push:
+    paths:
+      - "profile/gerar_perfil.py"
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Gerar imagens
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PERFIL_TOKEN: ${{ secrets.PERFIL_TOKEN }}
+        run: python profile/gerar_perfil.py
+
+      - name: Salvar no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add profile/*.svg
+          git diff --cached --quiet || git commit -m "Atualiza imagens do perfil"
+          git push
